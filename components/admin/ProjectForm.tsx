@@ -29,7 +29,7 @@ export function ProjectForm({
           <Field label="Resumen" name="summary" errors={errors} hint="Una línea. Se muestra en la lista y en las tarjetas.">
             <input {...fieldProps("summary", errors)} defaultValue={project?.summary} maxLength={300} className={inputClass} />
           </Field>
-          <Field label="Descripción" name="description" errors={errors} hint={<>Separa bloques con una línea en blanco. Usa <code>## Título</code> para un subtítulo y <code>- </code> al inicio de cada línea para una lista.</>}>
+          <Field label="Descripción" name="description" errors={errors} hint={<>Una línea corta sin punto final (ej. <code>Funcionalidades</code>) se muestra como subtítulo. Empieza cada línea con <code>- </code> para una lista.</>}>
             <textarea {...fieldProps("description", errors)} defaultValue={project?.description} rows={14} className={inputClass} />
           </Field>
         </Card>

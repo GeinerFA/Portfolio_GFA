@@ -39,33 +39,68 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/**
- * Bloque de la descripción (separados por una línea en blanco). Formato mínimo:
- * "## Título" → subtítulo; líneas que empiezan con "- " → lista; lo demás → párrafo.
- */
-function DescriptionBlock({ block }: { block: string }) {
-  const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const heading = lines[0]?.startsWith("## ") ? lines.shift()!.slice(3) : null;
-  const items = lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2));
-  const isList = items.length > 0 && items.length === lines.length;
+type DescriptionNode =
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: string[] };
 
-  return (
-    <div className={heading ? "pt-4" : undefined}>
-      {heading && <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-accent">{heading}</h3>}
-      {isList ? (
-        <ul className="flex flex-col gap-3 text-base md:text-lg">
-          {items.map((item, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-paper/40" aria-hidden />
-              {item}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        lines.length > 0 && <p className="whitespace-pre-line">{lines.join("\n")}</p>
-      )}
-    </div>
-  );
+const LIST_ITEM = /^[-•*]\s+/;
+const MARKDOWN_HEADING = /^#{1,6}\s+/;
+
+/**
+ * Convierte la descripción en subtítulos, párrafos y listas, línea por línea (no
+ * hacen falta líneas en blanco). Subtítulo: "## Título" o una línea corta sin punto
+ * final seguida de más contenido ("Lo que hice", "Funcionalidades:"). Lista: líneas
+ * que empiezan con "-", "•" o "*". Lo demás → párrafo.
+ */
+function parseDescription(text: string): DescriptionNode[] {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  const nodes: DescriptionNode[] = [];
+  const nextContent = (i: number) => lines.slice(i + 1).find(Boolean);
+
+  lines.forEach((line, i) => {
+    const last = nodes[nodes.length - 1];
+    if (!line) {
+      if (last?.type === "paragraph") nodes.push({ type: "paragraph", text: "" });
+      return;
+    }
+    if (MARKDOWN_HEADING.test(line)) {
+      nodes.push({ type: "heading", text: line.replace(MARKDOWN_HEADING, "") });
+    } else if (LIST_ITEM.test(line)) {
+      const item = line.replace(LIST_ITEM, "");
+      if (last?.type === "list") last.items.push(item);
+      else nodes.push({ type: "list", items: [item] });
+    } else if (line.length <= 50 && !/[.!?,;]$/.test(line) && nextContent(i)) {
+      nodes.push({ type: "heading", text: line.replace(/:$/, "") });
+    } else if (last?.type === "paragraph" && last.text) {
+      last.text += `\n${line}`;
+    } else if (last?.type === "paragraph") {
+      last.text = line;
+    } else {
+      nodes.push({ type: "paragraph", text: line });
+    }
+  });
+
+  return nodes.filter((n) => n.type !== "paragraph" || n.text);
+}
+
+function DescriptionNodeView({ node }: { node: DescriptionNode }) {
+  if (node.type === "heading") {
+    return <h3 className="pt-4 font-mono text-xs uppercase tracking-[0.25em] text-accent">{node.text}</h3>;
+  }
+  if (node.type === "list") {
+    return (
+      <ul className="flex flex-col gap-3 text-base md:text-lg">
+        {node.items.map((item, i) => (
+          <li key={i} className="flex gap-3">
+            <span className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-paper/40" aria-hidden />
+            {item}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return <p className="whitespace-pre-line">{node.text}</p>;
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -73,7 +108,7 @@ export default async function ProjectPage({ params }: Props) {
   const result = await getProjectBySlug(slug);
   if (!result) notFound();
   const { project, next } = result;
-  const paragraphs = project.description.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const nodes = parseDescription(project.description);
 
   return (
     <article>
@@ -172,11 +207,11 @@ export default async function ProjectPage({ params }: Props) {
               </p>
             </Reveal>
           )}
-          {paragraphs.length > 0 && (
+          {nodes.length > 0 && (
             <div className="mt-10 flex flex-col gap-6 text-lg leading-relaxed text-paper/70">
-              {paragraphs.map((p, i) => (
+              {nodes.map((node, i) => (
                 <Reveal key={i} delay={Math.min(i, 6) * 0.04}>
-                  <DescriptionBlock block={p} />
+                  <DescriptionNodeView node={node} />
                 </Reveal>
               ))}
             </div>
