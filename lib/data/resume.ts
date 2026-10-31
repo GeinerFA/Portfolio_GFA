@@ -14,7 +14,7 @@ export type TimelineEntry = {
 };
 
 /** Año en que empezó tu experiencia laboral (para la estadística "Años de experiencia"). */
-export const CAREER_START_YEAR = 2019;
+export const CAREER_START_YEAR = 2026;
 
 export const timeline: TimelineEntry[] = [
   {
