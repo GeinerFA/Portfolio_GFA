@@ -28,9 +28,10 @@ export const timeline: TimelineEntry[] = [
     highlights: [
       "Soporte técnico presencial y remoto a usuarios institucionales.",
       "Diagnóstico y resolución de incidentes de software y hardware.",
-      "Administración de usuarios, perfiles, permisos y accesos a sistemas.",
-      "Configuración y soporte de certificados y firma digital.",
-      "Registro, seguimiento y documentación de incidencias en la Mesa de Servicio.",
+      "Administración de usuarios, permisos, accesos y restablecimiento de credenciales.",
+      "Windows Server e IIS: publicación de sitios y gestión de permisos de carpetas.",
+      "Configuración y mantenimiento de computadoras, impresoras y periféricos.",
+      "Firma digital y seguimiento de solicitudes en la Mesa de Servicio.",
     ],
   },
   {
@@ -49,6 +50,19 @@ export const timeline: TimelineEntry[] = [
     ],
   },
   {
+    kind: "estudio",
+    title: "Certificaciones en redes, ciberseguridad e IA",
+    org: "Cisco Networking Academy",
+    period: "2024 — 2025",
+    summary: "Formación complementaria en redes, seguridad informática e inteligencia artificial.",
+    highlights: [
+      "CCNA: Fundamentos de Conmutación, Enrutamiento y Redes Inalámbricas (2025).",
+      "CCNA: Introducción a las Redes (2024).",
+      "Introduction to Cybersecurity (2024).",
+      "Introducción a la IA Moderna (2025).",
+    ],
+  },
+  {
     kind: "trabajo",
     title: "Asistente Técnico de Atención Primaria (ATAP)",
     org: "Caja Costarricense de Seguro Social (CCSS)",
@@ -57,7 +71,8 @@ export const timeline: TimelineEntry[] = [
       "Siete años en el sector salud gestionando información institucional, atendiendo usuarios y coordinando procesos con equipos multidisciplinarios.",
     highlights: [
       "Registro, actualización y sistematización de información institucional.",
-      "Elaboración y seguimiento de reportes.",
+      "Elaboración de reportes y seguimiento de casos.",
+      "Participación en campañas de salud.",
       "Coordinación de actividades con equipos multidisciplinarios.",
       "Manejo responsable y confidencial de información.",
     ],
