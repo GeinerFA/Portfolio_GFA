@@ -25,7 +25,7 @@ export function BackToTop() {
           type="button"
           onClick={toTop}
           aria-label="Volver arriba"
-          className="group fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-12 items-center justify-center rounded-full border border-line bg-ink/70 text-paper shadow-lg shadow-black/40 backdrop-blur-xl transition-colors hover:border-accent hover:bg-accent hover:text-ink md:bottom-8 md:right-8 md:size-14"
+          className="group fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 flex size-12 items-center justify-center rounded-full border border-line bg-ink/70 text-paper shadow-lg shadow-black/40 backdrop-blur-xl transition-colors hover:border-accent hover:bg-accent hover:text-ink md:bottom-8 md:right-8 md:size-14"
           initial={{ opacity: 0, scale: 0.6, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 20 }}

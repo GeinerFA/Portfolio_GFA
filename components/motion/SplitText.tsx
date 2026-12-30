@@ -25,7 +25,7 @@ export function SplitText({
         {words.map(({ word, offset }, wi) => (
           <span key={wi} className="inline-block whitespace-nowrap">
             {Array.from(word).map((char, ci) => (
-              <span key={ci} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+              <span key={ci} className="letter-mask inline-block pb-[0.08em] align-bottom">
                 <span
                   className="anim-letter inline-block"
                   style={{ ["--delay" as string]: `${delay + (offset + ci) * stagger}s` }}

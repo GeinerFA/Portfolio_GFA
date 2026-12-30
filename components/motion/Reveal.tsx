@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /** Aparición suave al entrar en el viewport. */
@@ -21,8 +21,6 @@ export function Reveal({
    */
   onLoad?: boolean;
 }) {
-  const reduce = useReducedMotion();
-
   if (onLoad) {
     return (
       <div
@@ -34,10 +32,11 @@ export function Reveal({
     );
   }
 
+  // "Reducir movimiento" se resuelve con CSS para que el servidor y el cliente rendericen lo mismo.
   return (
     <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
+      className={cn("motion-reduce:opacity-100! motion-reduce:transform-none!", className)}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-10% 0px" }}
       transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}

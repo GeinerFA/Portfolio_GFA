@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef } from "react";
 import { accentOf } from "@/lib/color";
@@ -19,10 +19,10 @@ const MAX_CHIPS = 5;
  */
 function FeaturedCard({ project, index }: { project: Project; index: number }) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   // Parallax suave de la tarjeta completa (la imagen no se desplaza para no recortarla).
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [60, -60]);
+  // Con "reducir movimiento" se anula por CSS, para no renderizar distinto en servidor y cliente.
+  const y = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const accent = accentOf(project.accentColor);
   const reversed = index % 2 === 1;
 
@@ -30,7 +30,7 @@ function FeaturedCard({ project, index }: { project: Project; index: number }) {
     <motion.article
       ref={ref}
       style={{ y, ["--glow" as string]: `color-mix(in srgb, ${accent} 35%, transparent)` }}
-      className="group relative"
+      className="group relative motion-reduce:transform-none!"
     >
       <div className={cn("grid items-center gap-6 md:grid-cols-12 md:gap-10", reversed && "md:[direction:rtl]")}>
         {/* Imagen */}

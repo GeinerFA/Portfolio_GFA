@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -26,6 +26,8 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const lenis = useLenis();
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   const [active, setActive] = useState<string | null>(null);
   const isHome = pathname === "/";
@@ -63,7 +65,12 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      // El enlace enfocado desaparece con el menú: el foco vuelve al botón que lo abrió.
+      toggleRef.current?.focus({ preventScroll: true });
+    };
     lenis?.stop();
     window.addEventListener("keydown", onKey);
     return () => {
@@ -72,9 +79,31 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
     };
   }, [open, lenis]);
 
+  // Con el menú abierto, el resto de la página queda inerte: Tab y el lector de pantalla no llegan a lo tapado.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!open || !header?.parentElement) return;
+    const covered = [...header.parentElement.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== header && el.id !== "mobile-menu" && !el.inert,
+    );
+    for (const el of covered) el.inert = true;
+    return () => {
+      for (const el of covered) el.inert = false;
+    };
+  }, [open]);
+
+  // El menú solo existe por debajo de `lg`: si la ventana crece (p. ej. al girar una tablet), se cierra.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onChange = () => desktop.matches && setOpen(false);
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open]);
+
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50">
         <div
           className={cn(
             "transition-[background-color,border-color,backdrop-filter] duration-500",
@@ -138,6 +167,7 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
                 <LockKeyhole className="size-4" aria-hidden />
               </Link>
               <button
+                ref={toggleRef}
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
@@ -156,13 +186,15 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(7rem+env(safe-area-inset-top,0px))] lg:hidden"
+            // Lenis bloquea la rueda y el táctil con el menú abierto; este atributo deja desplazar el menú.
+            data-lenis-prevent
+            className="fixed inset-0 z-40 flex flex-col justify-between gap-10 overflow-y-auto overscroll-contain bg-ink px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(7rem+env(safe-area-inset-top,0px))] lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.7, ease }}
           >
-            <ul className="flex flex-col gap-2">
+            <ul className="flex shrink-0 flex-col gap-2">
               {NAV.map((item, i) => (
                 <li key={item.href} className="overflow-hidden">
                   <motion.div
@@ -174,7 +206,7 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="text-display flex items-baseline gap-4 text-[clamp(2.75rem,13vw,5rem)]"
+                      className="text-display flex items-baseline gap-4 pb-[0.12em] text-[clamp(2.75rem,13vw,5rem)]"
                     >
                       <span className="font-mono text-xs text-muted">0{i + 1}</span>
                       {item.label}
@@ -188,7 +220,7 @@ export function Navbar({ name, cvUrl }: { name: string; cvUrl: string | null }) 
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ delay: 0.45 }}
-              className="flex gap-3"
+              className="flex shrink-0 gap-3"
             >
               {cvUrl && (
                 <a

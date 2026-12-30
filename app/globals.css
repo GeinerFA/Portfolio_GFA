@@ -85,7 +85,7 @@ body {
 }
 @keyframes letter-up {
   from {
-    transform: translateY(110%);
+    transform: translateY(145%);
   }
 }
 @keyframes clip-up {
@@ -100,6 +100,13 @@ body {
 }
 .anim-rise {
   animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) both;
+}
+/*
+ * Ventana de cada letra de SplitText. Los márgenes negativos dejan ver lo que el glifo sobresale de su caja
+ * (tracking negativo a los lados, colas de "y" o "g" abajo), que con `overflow: hidden` salía recortado.
+ */
+.letter-mask {
+  clip-path: inset(-0.25em -0.12em -0.12em);
 }
 .anim-letter {
   animation: letter-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) both;
